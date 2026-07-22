@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YouTube Müzik İndirici</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header class="head">
+        <div class="logo">🎵</div>
+        <h1>YouTube Müzik İndirici</h1>
+        <p class="sub">YouTube bağlantısını yapıştır, MP3 olarak indir.</p>
+      </header>
+
+      <form id="form" class="form" autocomplete="off">
+        <div class="input-row">
+          <input
+            id="url"
+            type="url"
+            inputmode="url"
+            placeholder="https://www.youtube.com/watch?v=..."
+            required
+          />
+          <button id="infoBtn" type="button" class="ghost">Bilgi Getir</button>
+        </div>
+
+        <div class="controls">
+          <label class="quality">
+            Kalite
+            <select id="quality">
+              <option value="128">128 kbps</option>
+              <option value="192" selected>192 kbps</option>
+              <option value="320">320 kbps</option>
+            </select>
+          </label>
+          <button id="downloadBtn" type="submit" class="primary">
+            <span class="btn-label">MP3 İndir</span>
+            <span class="spinner" hidden></span>
+          </button>
+        </div>
+      </form>
+
+      <div id="preview" class="preview" hidden>
+        <img id="thumb" alt="Küçük resim" />
+        <div class="meta">
+          <div id="title" class="title"></div>
+          <div id="uploader" class="uploader"></div>
+          <div id="duration" class="duration"></div>
+        </div>
+      </div>
+
+      <div id="status" class="status" hidden></div>
+
+      <footer class="foot">
+        Yalnızca kendi içeriğin veya telifsiz/izinli müzik için kullan.
+      </footer>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
