@@ -13,6 +13,26 @@ web uygulaması. Bağlantıyı yapıştır, biçim ve kaliteyi seç, indir. Back
 - 🌗 Açık/koyu tema uyumlu, mobil uyumlu arayüz
 - 🧹 Sunucuda geçici dosyalar indirme sonrası otomatik temizlenir
 
+## ⚡ En Kolay Kullanım (tek tıkla)
+
+> **Önemli:** Bu bir "site" olmasına rağmen `index.html`'e çift tıklayarak
+> çalışmaz. YouTube'dan indirme işini tarayıcı tek başına yapamaz; arka planda
+> küçük bir Python programı çalışmak zorundadır. Aşağıdaki başlatıcı bunu senin
+> yerine hallediyor — hiç komut yazmana gerek yok.
+
+1. Bilgisayarında [Python](https://www.python.org/downloads/) kurulu olsun
+   (Windows'ta kurulumda **"Add Python to PATH"** kutusunu işaretle).
+2. Başlatıcıya çift tıkla:
+   - **Windows:** `basla.bat`
+   - **macOS / Linux:** terminalde `./basla.sh` (veya `python3 basla.py`)
+3. İlk açılışta gerekli paketler otomatik kurulur, ardından tarayıcıda
+   **http://localhost:8000** kendiliğinden açılır. Bağlantıyı yapıştır ve indir.
+
+> MP3 ve yüksek çözünürlüklü MP4 için ayrıca **ffmpeg** gerekir (aşağıya bak).
+> Pencereyi kapatınca uygulama durur; tekrar başlatmak için yine çift tıkla.
+
+---
+
 ## Gereksinimler
 
 - Python 3.9+
@@ -33,7 +53,9 @@ brew install ffmpeg
 winget install Gyan.FFmpeg
 ```
 
-## Kurulum
+## Elle Kurulum (isteğe bağlı)
+
+Başlatıcıyı kullanmak istemezsen adımları elle de yapabilirsin:
 
 ```bash
 # 1) Sanal ortam (önerilir)
@@ -63,9 +85,12 @@ Ardından tarayıcıda **http://localhost:8000** adresini aç.
 ## Proje Yapısı
 
 ```
+basla.py             # Tek tıkla başlatıcı (kurar + sunucuyu açar + tarayıcıyı açar)
+basla.bat            # Windows için çift tıklanabilir başlatıcı
+basla.sh             # macOS / Linux başlatıcı
 app/
 ├── main.py          # FastAPI uygulaması ve API uçları
-├── downloader.py    # yt-dlp sarmalayıcı (bilgi çekme + MP3 indirme)
+├── downloader.py    # yt-dlp sarmalayıcı (bilgi çekme + MP3/MP4 indirme)
 └── static/
     ├── index.html   # Arayüz
     ├── style.css    # Stiller

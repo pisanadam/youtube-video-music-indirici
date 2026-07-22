@@ -92,3 +92,15 @@ def _cleanup(tmp_dir: Path) -> None:
 
 # Statik dosyalar (index.html, style.css, app.js) kök dizinden servis edilir.
 app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+
+
+if __name__ == "__main__":
+    # `python -m app.main` ile doğrudan çalıştırma: sunucuyu başlat ve tarayıcıyı aç.
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    _url = "http://127.0.0.1:8000"
+    threading.Timer(1.5, lambda: webbrowser.open(_url)).start()
+    uvicorn.run(app, host="127.0.0.1", port=8000)
