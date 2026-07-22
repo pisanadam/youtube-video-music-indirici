@@ -6,12 +6,47 @@ const downloadBtn = document.getElementById("downloadBtn");
 const spinner = downloadBtn.querySelector(".spinner");
 const btnLabel = downloadBtn.querySelector(".btn-label");
 
+const fmtButtons = document.querySelectorAll(".fmt");
+
 const preview = document.getElementById("preview");
 const thumb = document.getElementById("thumb");
 const titleEl = document.getElementById("title");
 const uploaderEl = document.getElementById("uploader");
 const durationEl = document.getElementById("duration");
 const statusEl = document.getElementById("status");
+
+let currentKind = "mp3";
+
+const QUALITY_OPTIONS = {
+  mp3: [
+    { value: "128", label: "128 kbps" },
+    { value: "192", label: "192 kbps" },
+    { value: "320", label: "320 kbps" },
+  ],
+  mp4: [
+    { value: "best", label: "En iyi" },
+    { value: "1080", label: "1080p" },
+    { value: "720", label: "720p" },
+    { value: "480", label: "480p" },
+    { value: "360", label: "360p" },
+  ],
+};
+
+const DEFAULT_QUALITY = { mp3: "192", mp4: "best" };
+
+function applyKind(kind) {
+  currentKind = kind;
+  fmtButtons.forEach((b) => b.classList.toggle("active", b.dataset.kind === kind));
+  qualitySelect.innerHTML = "";
+  for (const opt of QUALITY_OPTIONS[kind]) {
+    const o = document.createElement("option");
+    o.value = opt.value;
+    o.textContent = opt.label;
+    if (opt.value === DEFAULT_QUALITY[kind]) o.selected = true;
+    qualitySelect.appendChild(o);
+  }
+  btnLabel.textContent = kind === "mp4" ? "MP4 İndir" : "MP3 İndir";
+}
 
 function showStatus(message, type) {
   statusEl.textContent = message;
@@ -27,7 +62,12 @@ function setLoading(loading) {
   downloadBtn.disabled = loading;
   infoBtn.disabled = loading;
   spinner.hidden = !loading;
-  btnLabel.textContent = loading ? "İndiriliyor..." : "MP3 İndir";
+  fmtButtons.forEach((b) => (b.disabled = loading));
+  if (loading) {
+    btnLabel.textContent = "İndiriliyor...";
+  } else {
+    btnLabel.textContent = currentKind === "mp4" ? "MP4 İndir" : "MP3 İndir";
+  }
 }
 
 async function fetchInfo() {
@@ -90,12 +130,20 @@ async function download() {
     return;
   }
   setLoading(true);
-  showStatus("Ses indiriliyor ve MP3'e dönüştürülüyor, lütfen bekleyin...", "info");
+  const waitMsg =
+    currentKind === "mp4"
+      ? "Video indiriliyor, lütfen bekleyin..."
+      : "Ses indiriliyor ve MP3'e dönüştürülüyor, lütfen bekleyin...";
+  showStatus(waitMsg, "info");
   try {
     const res = await fetch("/api/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, quality: qualitySelect.value }),
+      body: JSON.stringify({
+        url,
+        kind: currentKind,
+        quality: qualitySelect.value,
+      }),
     });
 
     if (!res.ok) {
@@ -130,8 +178,14 @@ async function download() {
   }
 }
 
+fmtButtons.forEach((b) =>
+  b.addEventListener("click", () => applyKind(b.dataset.kind))
+);
 infoBtn.addEventListener("click", fetchInfo);
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   download();
 });
+
+// Başlangıç durumu.
+applyKind("mp3");

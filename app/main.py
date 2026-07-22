@@ -26,6 +26,9 @@ class InfoRequest(BaseModel):
 
 class DownloadRequest(BaseModel):
     url: str
+    # "mp3" (ses) veya "mp4" (video)
+    kind: str = "mp3"
+    # mp3 için kbps (128/192/320), mp4 için çözünürlük (best/1080/720/480/360)
     quality: str = "192"
 
 
@@ -40,9 +43,13 @@ def api_info(req: InfoRequest):
 
 @app.post("/api/download")
 def api_download(req: DownloadRequest):
-    tmp_dir = Path(tempfile.mkdtemp(prefix="ytmp3_"))
+    is_video = req.kind == "mp4"
+    tmp_dir = Path(tempfile.mkdtemp(prefix="ytdl_"))
     try:
-        mp3_path = downloader.download_mp3(req.url, req.quality, tmp_dir)
+        if is_video:
+            out_path = downloader.download_video(req.url, req.quality, tmp_dir)
+        else:
+            out_path = downloader.download_mp3(req.url, req.quality, tmp_dir)
     except DownloaderError as exc:
         _cleanup(tmp_dir)
         return JSONResponse(status_code=400, content={"error": str(exc)})
@@ -52,8 +59,10 @@ def api_download(req: DownloadRequest):
             status_code=500, content={"error": "Beklenmeyen bir sunucu hatası oluştu."}
         )
 
-    filename = mp3_path.name
-    ascii_fallback = filename.encode("ascii", "ignore").decode() or "audio.mp3"
+    filename = out_path.name
+    fallback_name = "video.mp4" if is_video else "audio.mp3"
+    media_type = "video/mp4" if is_video else "audio/mpeg"
+    ascii_fallback = filename.encode("ascii", "ignore").decode() or fallback_name
     headers = {
         "Content-Disposition": (
             f"attachment; filename=\"{ascii_fallback}\"; "
@@ -61,8 +70,8 @@ def api_download(req: DownloadRequest):
         )
     }
     return FileResponse(
-        path=mp3_path,
-        media_type="audio/mpeg",
+        path=out_path,
+        media_type=media_type,
         filename=filename,
         headers=headers,
         background=BackgroundTask(_cleanup, tmp_dir),

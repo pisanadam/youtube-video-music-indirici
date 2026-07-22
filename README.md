@@ -1,21 +1,24 @@
-# 🎵 YouTube Müzik İndirici
+# 🎵 YouTube Müzik & Video İndirici
 
-YouTube videolarından sesi **MP3** olarak indiren basit bir web uygulaması.
-Bağlantıyı yapıştır, kaliteyi seç, indir. Backend `yt-dlp` + `ffmpeg`, frontend
-bağımlılıksız (vanilla) HTML/CSS/JS ile yazılmıştır.
+YouTube videolarından sesi **MP3** ya da videoyu **MP4** olarak indiren basit bir
+web uygulaması. Bağlantıyı yapıştır, biçim ve kaliteyi seç, indir. Backend
+`yt-dlp` + `ffmpeg`, frontend bağımlılıksız (vanilla) HTML/CSS/JS ile yazılmıştır.
 
 ## Özellikler
 
-- 🔗 YouTube bağlantısı yapıştırıp tek tıkla MP3 indirme
+- 🔗 YouTube bağlantısı yapıştırıp tek tıkla indirme
+- 🎵 **MP3 (ses)** — 128 / 192 / 320 kbps kalite seçimi
+- 🎬 **MP4 (video)** — En iyi / 1080p / 720p / 480p / 360p çözünürlük seçimi
 - 👀 İndirmeden önce başlık, kanal, süre ve küçük resim önizleme
-- 🎚️ Kalite seçimi (128 / 192 / 320 kbps)
 - 🌗 Açık/koyu tema uyumlu, mobil uyumlu arayüz
 - 🧹 Sunucuda geçici dosyalar indirme sonrası otomatik temizlenir
 
 ## Gereksinimler
 
 - Python 3.9+
-- [ffmpeg](https://ffmpeg.org/) (MP3 dönüşümü için **zorunlu**)
+- [ffmpeg](https://ffmpeg.org/) — MP3 dönüşümü için **zorunlu**; MP4'te en yüksek
+  kaliteyi (görüntü + ses birleştirme) elde etmek için gereklidir. ffmpeg yoksa
+  MP4 için tek parça (genelde en fazla 720p) akışa geri düşülür.
 
 ### ffmpeg kurulumu
 
@@ -53,8 +56,9 @@ Ardından tarayıcıda **http://localhost:8000** adresini aç.
 
 1. YouTube bağlantısını kutuya yapıştır.
 2. (İsteğe bağlı) **Bilgi Getir** ile videonun başlık/küçük resmini önizle.
-3. Kaliteyi seç (varsayılan 192 kbps).
-4. **MP3 İndir** butonuna bas — dosya tarayıcına iner.
+3. Biçimi seç: **MP3 (Ses)** veya **MP4 (Video)**.
+4. Kaliteyi seç (ses için kbps, video için çözünürlük).
+5. **İndir** butonuna bas — dosya tarayıcına iner.
 
 ## Proje Yapısı
 
@@ -75,7 +79,7 @@ requirements.txt
 | ------ | --------------- | ------------------------------------------ |
 | GET    | `/`             | Web arayüzü                                |
 | POST   | `/api/info`     | `{url}` → başlık, kanal, süre, küçük resim  |
-| POST   | `/api/download` | `{url, quality}` → MP3 dosyası döner        |
+| POST   | `/api/download` | `{url, kind, quality}` → MP3/MP4 dosyası döner |
 | GET    | `/api/health`   | Servis ve ffmpeg durumu                    |
 
 ## Yasal Uyarı
